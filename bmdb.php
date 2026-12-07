@@ -55,6 +55,7 @@ class BmdbSearch
         if ($agentIds === []) {
             self::debug('agent response ' . self::summarize($agents['body']));
             return ['status' => 200, 'body' => [
+                'agentFound' => false,
                 'numberOfRecords' => 0,
                 'records' => [],
                 'nextPage' => null,
@@ -88,6 +89,7 @@ class BmdbSearch
             || $page * self::PAGE_SIZE >= $total;
 
         return ['status' => 200, 'body' => [
+            'agentFound' => true,
             'numberOfRecords' => $total,
             'records' => $records,
             'nextPage' => $reachedEnd ? null : $page + 1,

@@ -28,7 +28,7 @@ angular.module('app', ['ngRoute', 'infinite-scroll'])
 
   $routeProvider
     .when('/', {
-      templateUrl: 'views/index.html',
+      templateUrl: 'views/index.html?v=' + window.ASSET_VERSION,
       controller : 'SearchResultsCtrl'
     })
     .when('/search/:query', {
@@ -38,11 +38,11 @@ angular.module('app', ['ngRoute', 'infinite-scroll'])
       }
     })
     .when('/search', {
-      templateUrl: 'views/index.html',
+      templateUrl: 'views/index.html?v=' + window.ASSET_VERSION,
       controller : 'SearchResultsCtrl'
     })
     .when('/show/:id', {
-      templateUrl: 'views/show.html',
+      templateUrl: 'views/show.html?v=' + window.ASSET_VERSION,
       controller : 'RecordCtrl'
     })
     .otherwise({
@@ -774,6 +774,7 @@ angular.module('app', ['ngRoute', 'infinite-scroll'])
       publications: [],
       total: null,
       nextPage: 1,
+      agentFound: null,
       busy: false,
       error: null
     };
@@ -786,7 +787,16 @@ angular.module('app', ['ngRoute', 'infinite-scroll'])
       list.busy = true;
       $http.get('api.php?bmdb=' + $scope.id + '&relation=' + relation + '&page=' + list.nextPage)
         .then(function(response) {
-          list.publications = list.publications.concat(response.data.records || []);
+          // A PHP warning or fatal error can come back as a 200 with an HTML
+          // body. Treat anything that isn't our JSON as an error, not as 0 hits.
+          if (!angular.isObject(response.data) || !angular.isArray(response.data.records)) {
+            list.error = 'Unexpected response from the server';
+            list.nextPage = null;
+            list.busy = false;
+            return;
+          }
+          list.publications = list.publications.concat(response.data.records);
+          list.agentFound = response.data.agentFound;
           list.total = response.data.numberOfRecords;
           list.nextPage = response.data.nextPage;
           list.error = null;

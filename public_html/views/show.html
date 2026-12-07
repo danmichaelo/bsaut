@@ -343,7 +343,8 @@
 </p>
 
 <p ng-if="!bmdbCreator.busy && !bmdbCreator.error && !bmdbCreator.publications.length" style="margin: 1em 0;">
-  <em>No records found</em>
+  <em ng-if="bmdbCreator.agentFound === false">No agent with this NORAF ID in BMDB</em>
+  <em ng-if="bmdbCreator.agentFound !== false">No records found</em>
 </p>
 
 <ul infinite-scroll="bmdbCreator.more()" infinite-scroll-distance="0" infinite-scroll-disabled="bmdbCreator.busy">
@@ -390,7 +391,8 @@
 </p>
 
 <p ng-if="!bmdbSubject.busy && !bmdbSubject.error && !bmdbSubject.publications.length" style="margin: 1em 0;">
-  <em>No records found</em>
+  <em ng-if="bmdbSubject.agentFound === false">No agent with this NORAF ID in BMDB</em>
+  <em ng-if="bmdbSubject.agentFound !== false">No records found</em>
 </p>
 
 <ul>

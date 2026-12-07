@@ -2,7 +2,7 @@
 
 let
   # Same idea as .lighttpd.conf: real files are served as-is, other paths
-  # (Angular routes like /search and /show) fall through to index.html.
+  # (Angular routes like /search and /show) fall through to index.php.
   router = pkgs.writeText "bsaut-router.php" ''
     <?php
     $uri = urldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/');
@@ -10,7 +10,7 @@ let
     if ($uri !== '/' && is_file($file)) {
         return false;
     }
-    require $_SERVER['DOCUMENT_ROOT'] . '/index.html';
+    require $_SERVER['DOCUMENT_ROOT'] . '/index.php';
   '';
 in
 {

@@ -6,7 +6,7 @@ together with mappings from Wikidata.
 
 ### Notes on the name of the authority file
 
-* The authority records, published by Unit for the National Library of Norway and the
+- The authority records, published by Unit for the National Library of Norway and the
   Bibsys Library System Consortium, form the vocabulary
   "[Felles autoritetsregister for personer og korporasjoner](https://bibliotekutvikling.no/kunnskapsorganisering/kunnskapsorganisering/felles-autoritetsregister-for-personer-og-korporasjoner/)",
   formerly known as "Bibsys autoritetsregister" (BARE).
@@ -18,7 +18,7 @@ together with mappings from Wikidata.
   so it's possible that the code has been repurposed without updating its description.
   The complete vocabulary is published to VIAF using the [BIBSYS](viaf.org/viaf/partnerpages/BIBSYS.html) organization code.
 
-* A subset of the vocabulary is known as "Nasjonalt autoritetsregister".
+- A subset of the vocabulary is known as "Nasjonalt autoritetsregister".
   This subset is published to VIAF for the National Library of Norway using a separate
   organization code ([W2Z](http://viaf.org/viaf/partnerpages/W2Z.html)), but is otherwise not published
   as a separate vocabulary.
@@ -29,13 +29,13 @@ Requires PHP 8.4. On Toolforge, start the webservice with `toolforge webservice 
 
 ### Routes @ Toolforge
 
-* Home:
+- Home:
   https://bsaut.toolforge.org/
 
-* Search:
+- Search:
   https://bsaut.toolforge.org/search/rish%C3%B8i
 
-* Display a single record and related info:
+- Display a single record and related info:
   https://bsaut.toolforge.org/show/7031632
 
 ### Development environment
@@ -50,7 +50,7 @@ secretspec set BMDB_CORDATA_API_CLIENT_SECRET
 devenv up
 ```
 
-Open http://127.0.0.1:8080/. `devenv up` serves `public_html` and sends routes such as `/search` and `/show/7031632` to `index.html`, the same way `.lighttpd.conf` does on Toolforge. `composer install` is only needed when `vendor/` is missing.
+Open http://127.0.0.1:8080/. `devenv up` serves `public_html` and sends routes such as `/search` and `/show/7031632` to `index.php`, the same way `.lighttpd.conf` does on Toolforge. `composer install` is only needed when `vendor/` is missing.
 
 Bibliographic records from [BMDB](https://bmdb.no/) are loaded by PHP from the Cordata search API. The OAuth client id and secret are required secrets in `secretspec.toml` (`BMDB_CORDATA_API_CLIENT_ID`, `BMDB_CORDATA_API_CLIENT_SECRET`). `devenv up` starts PHP through `secretspec run`, so those values are exposed only to that process.
 
@@ -61,6 +61,10 @@ Bibliographic records from [BMDB](https://bmdb.no/) are loaded by PHP from the C
 ssh tools-login.wmflabs.org
 become bsaut
 git pull   # uses read-only deployment key in ~/.ssh/deploy_key_github
+
+# Set environment variables (if not already set)
+toolforge envvars create BMDB_CORDATA_API_CLIENT_ID
+toolforge envvars create BMDB_CORDATA_API_CLIENT_SECRET
 
 # Install/update dependencies
 toolforge webservice php8.4 shell
