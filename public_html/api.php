@@ -282,7 +282,7 @@ class AuthorityRecord
 
         // 1X0: Name
         $data['class'] = 'unknown';
-        $nameField = $record->getField('1.0|111', true);
+        $nameField = $record->getField('1..', true);
         if (!is_null($nameField)) {
             $this->parse1xxField($data, $nameField);
         }
@@ -413,8 +413,14 @@ class AuthorityRecord
         }
 
         // 4XX: See From Tracing
-        foreach ($record->getFields('4.0|411', true) as $field) {
-            $data['altLabels'][] = $field->sf('a');
+        foreach ($record->getFields('4..', true) as $field) {
+            $data['altLabels'][] = join(
+                " : ",
+                array_map(
+                    fn($sf) => $sf->getData(),
+                    $field->getSubfields(["a","b"])
+                )
+            );
         }
 
         // 5XX: See Also Tracing
@@ -553,16 +559,17 @@ class AuthorityRecord
                 if ($nameField->getIndicator(1) === '0') {  // Inverted name
                     $data['label'] = $this->normalizeName($data['label']);
                 }
-                if (!empty($sf_b)) {
-                    $data['label'] .= ' : ' . $sf_b;
+                // $b (Subordinate unit) is repeatable, one per level
+                foreach ($nameField->getSubfields('b') as $sf) {
+                    $data['label'] .= ' : ' . trim($sf->getData());
                 }
                 $data['name'] = $data['label'];
                 break;
 
             case '111':
                 $data['class'] = 'meeting';
-                if (!empty($sf_b)) {
-                    $data['label'] .= ' : ' . $sf_b;
+                foreach ($nameField->getSubfields('b') as $sf) {
+                    $data['label'] .= ' : ' . trim($sf->getData());
                 }
                 $data['name'] = $data['label'];
                 break;
