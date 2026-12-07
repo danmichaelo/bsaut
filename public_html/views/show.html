@@ -324,13 +324,13 @@
   <div class="col-sm-5 h3r" style="margin:0">
     <i class="fa fa-cog fa-spin" ng-show="bmdbCreator.busy"></i>
     <span ng-if="bmdbCreator.publications.length">
-      {{ bmdbCreator.publications.length }} of {{ bmdbCreator.total }} bibliographic records fetched
+      {{ bmdbCreator.publications.length }} {{ bmdbCreator.publications.length === 1 ? 'work' : 'works' }}<span ng-if="bmdbCreator.nextPage"> (more available)</span>
     </span>
     <span ng-if="!bmdbCreator.publications.length && bmdbCreator.busy">
       Waiting
     </span>
     <span ng-if="!bmdbCreator.publications.length && !bmdbCreator.busy && !bmdbCreator.error">
-      0 records found
+      No works found
     </span>
     <span ng-if="bmdbCreator.error && !bmdbCreator.busy">
       Lookup failed
@@ -344,13 +344,13 @@
 
 <p ng-if="!bmdbCreator.busy && !bmdbCreator.error && !bmdbCreator.publications.length" style="margin: 1em 0;">
   <em ng-if="bmdbCreator.agentFound === false">No agent with this NORAF ID in BMDB</em>
-  <em ng-if="bmdbCreator.agentFound !== false">No records found</em>
+  <em ng-if="bmdbCreator.agentFound !== false">No works found</em>
 </p>
 
 <ul infinite-scroll="bmdbCreator.more()" infinite-scroll-distance="0" infinite-scroll-disabled="bmdbCreator.busy">
   <li ng-repeat="pub in bmdbCreator.publications">
     <span ng-if="pub.matched_creator && pub.matched_creator.role">
-      {{ pub.matched_creator.role }}
+      {{ pub.matched_creator.role }} of
     </span>
     <a ng-href="{{ pub.url }}">
       <span ng-if="pub.creators.length">{{ pub.creators[0].name }}</span>
@@ -372,13 +372,13 @@
   <div class="col-sm-5 h3r" style="margin:0">
     <i class="fa fa-cog fa-spin" ng-show="bmdbSubject.busy"></i>
     <span ng-if="bmdbSubject.publications.length">
-      {{ bmdbSubject.publications.length }} of {{ bmdbSubject.total }} bibliographic records fetched
+      {{ bmdbSubject.publications.length }} {{ bmdbSubject.publications.length === 1 ? 'work' : 'works' }}<span ng-if="bmdbSubject.nextPage"> (more available)</span>
     </span>
     <span ng-if="!bmdbSubject.publications.length && bmdbSubject.busy">
       Waiting
     </span>
     <span ng-if="!bmdbSubject.publications.length && !bmdbSubject.busy && !bmdbSubject.error">
-      0 records found
+      No works found
     </span>
     <span ng-if="bmdbSubject.error && !bmdbSubject.busy">
       Lookup failed
@@ -392,7 +392,7 @@
 
 <p ng-if="!bmdbSubject.busy && !bmdbSubject.error && !bmdbSubject.publications.length" style="margin: 1em 0;">
   <em ng-if="bmdbSubject.agentFound === false">No agent with this NORAF ID in BMDB</em>
-  <em ng-if="bmdbSubject.agentFound !== false">No records found</em>
+  <em ng-if="bmdbSubject.agentFound !== false">No works found</em>
 </p>
 
 <ul>
