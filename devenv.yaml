@@ -16,3 +16,9 @@ inputs:
 # If you have more than one devenv you can merge them
 #imports:
 # - ./backend
+
+# Required secrets are declared in secretspec.toml. Provider is left unset so
+# each machine can choose its own (keyring, dotenv, 1password, …).
+secretspec:
+  enable: true
+  profile: default

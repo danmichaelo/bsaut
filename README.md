@@ -45,11 +45,14 @@ Requires PHP 8.4. On Toolforge, start the webservice with `toolforge webservice 
 ```bash
 devenv shell
 composer install
+secretspec set BMDB_CORDATA_API_CLIENT_ID
+secretspec set BMDB_CORDATA_API_CLIENT_SECRET
 devenv up
 ```
 
 Open http://127.0.0.1:8080/. `devenv up` serves `public_html` and sends routes such as `/search` and `/show/7031632` to `index.html`, the same way `.lighttpd.conf` does on Toolforge. `composer install` is only needed when `vendor/` is missing.
 
+Bibliographic records from [BMDB](https://bmdb.no/) are loaded by PHP from the Cordata search API. The OAuth client id and secret are required secrets in `secretspec.toml` (`BMDB_CORDATA_API_CLIENT_ID`, `BMDB_CORDATA_API_CLIENT_SECRET`). `devenv up` starts PHP through `secretspec run`, so those values are exposed only to that process.
 
 ### Deployment notes
 

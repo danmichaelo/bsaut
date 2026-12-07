@@ -1,9 +1,12 @@
 <?php
 
+// declare(strict_types=1);
+
 error_reporting(E_ALL & ~E_DEPRECATED);
 ini_set('display_errors', '1');
 
 require_once('../vendor/autoload.php');
+require_once('../bmdb.php');
 
 use Carbon\Carbon;
 use Danmichaelo\QuiteSimpleXMLElement\QuiteSimpleXMLElement;
@@ -768,6 +771,29 @@ if (isset($_GET['id'])) {
         // Not supported by Unit yet. Ticket: 202104071050444
         // $query .= ' sortBy ' . $scope['sort'];
     }
+
+// Lookup bibliographic records in BMDB by NORAF id
+} else if (isset($_GET['bmdb'])) {
+    $norafId = $_GET['bmdb'];
+    if (!preg_match('/^[0-9]+$/', $norafId)) {
+        returnError(400, ['error' => 'Invalid authority id']);
+    }
+    $page = isset($_GET['page']) ? intval($_GET['page']) : 1;
+    if ($page < 1) {
+        returnError(400, ['error' => 'Invalid page']);
+    }
+    $relation = $_GET['relation'] ?? 'creator';
+    if (!in_array($relation, BmdbSearch::RELATIONS, true)) {
+        returnError(400, ['error' => 'Invalid relation']);
+    }
+    try {
+        $result = BmdbSearch::publications($norafId, $page, $relation);
+    } catch (\Throwable $e) {
+        returnError(502, ['error' => 'BMDB search is unavailable']);
+    }
+    http_response_code($result['status']);
+    echo json_encode($result['body'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
 
 // Lookup publications by id
 } else if (isset($_GET['pub'])) {
