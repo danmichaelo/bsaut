@@ -446,7 +446,7 @@
       {{ pub.matched_creator.role.adverb }}
     </span>
     <a
-      href="http://bibsys-almaprimo.hosted.exlibrisgroup.com/primo_library/libweb/action/dlSearch.do?vid=BIBSYS&amp;institution=BIBSYS&amp;query=any,contains,{{pub.id}}">
+      ng-href="https://bibsys-network.primo.exlibrisgroup.com/discovery/fulldisplay?context=L&amp;vid=47BIBSYS_NETWORK:BIBSYS_UNION&amp;search_scope=DiscoveryNetwork&amp;tab=DiscoveryNetwork&amp;lang=no&amp;docid=alma{{pub.id}}">
       {{pub.creators[0].name}} ({{pub.year}}). <em>{{pub.title}}</em>
     </a>
     <span ng-if="pub.material_type">({{ pub.material_type }})</span>
