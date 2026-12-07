@@ -37,7 +37,7 @@ $extras = array('httpAccept' => 'application/xml');
 $client = new SruClient($url, array(
     'schema' => $schema,
     'version' => '1.1',
-    'user-agent' => 'BsAutSearch/0.1'
+    'user-agent' => 'BsAutSearch/0.1 (+https://bsaut.toolforge.org/)'
 ));
 
 $response = $client->search($query, $start, $limit, $extras);
