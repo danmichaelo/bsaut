@@ -806,12 +806,32 @@ if (isset($_GET['id'])) {
 
 // Lookup VIAF
 } else if (isset($_GET['viaf'])) {
-    $p = ViafRecord::class;
-    $url = 'https://viaf.org/viaf/search';
-    $schema = 'default'; // VIAF-XML
-    $query = 'local.source="bibsys|' . $_GET['viaf'] . '"';
-    $limit = 1;
-    $extras = array('httpAccept' => 'application/xml');
+    // The SRU endpoint (viaf.org/viaf/search) is blocked by Cloudflare for
+    // most clients since the 2025 VIAF relaunch, so look the cluster up
+    // directly by source ID instead.
+    $url = 'https://viaf.org/viaf/sourceID/BIBSYS%7C' . rawurlencode($_GET['viaf']);
+    $res = Requests::get($url, [
+        'Accept' => 'application/xml',
+        'User-Agent' => 'BsAutSearch/0.1 (+https://bsaut.toolforge.org/)',
+    ]);
+    $out = [
+        'url' => $url,
+        'numberOfRecords' => 0,
+        'records' => [],
+        'nextRecordPosition' => null,
+    ];
+    if ($res->status_code == 200) {
+        $dom = new QuiteSimpleXMLElement($res->body);
+        $dom->registerXPathNamespace('viaf', 'http://viaf.org/viaf/terms#');
+        $x = new ViafRecord($dom);
+        $out['numberOfRecords'] = 1;
+        $out['records'][] = $x->toArray();
+    } else if ($res->status_code != 404) {
+        http_response_code(502);
+        $out['error'] = 'VIAF returned HTTP ' . $res->status_code;
+    }
+    echo json_encode($out, JSON_PRETTY_PRINT);
+    exit;
 
 // Lookup Bibbi
 } else if (isset($_GET['bibbi'])) {
@@ -887,7 +907,7 @@ if (isset($_GET['id'])) {
 $client = new SruClient($url, array(
     'schema' => $schema,
     'version' => $sru_version,
-    'user-agent' => 'BsAutSearch/0.1'
+    'user-agent' => 'BsAutSearch/0.1 (+https://bsaut.toolforge.org/)'
 ));
 
 try {
