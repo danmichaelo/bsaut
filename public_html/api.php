@@ -789,6 +789,7 @@ if (isset($_GET['id'])) {
     try {
         $result = BmdbSearch::publications($norafId, $page, $relation);
     } catch (\Throwable $e) {
+        error_log('[bmdb] publications noraf=' . $norafId . ' relation=' . $relation . ' page=' . $page . ' failed: ' . $e);
         returnError(502, ['error' => 'BMDB search is unavailable']);
     }
     http_response_code($result['status']);

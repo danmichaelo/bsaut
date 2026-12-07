@@ -73,11 +73,35 @@ class BmdbSearch
         }
 
         $data = $works['body'];
-        $records = [];
+        $summaries = [];
         foreach ($data['results'] ?? [] as $result) {
             if (isset($result['work']) && is_array($result['work'])) {
-                $records[] = self::toRecord($result['work'], $relation === 'creator' ? $agentIds : [], $norafId);
+                $summaries[] = $result['work'];
             }
+        }
+
+        // A WorkSummary only lists contributors to the work itself. Translators,
+        // illustrators, narrators and others are on expressions or manifestations,
+        // so fetch the full works to find the agent's roles there.
+        $fullWorks = [];
+        if ($relation === 'creator' && $summaries !== []) {
+            $full = self::getJson('/works', ['ids' => implode(',', array_column($summaries, 'id'))], $token);
+            if ($full['status'] !== 200) {
+                return ['status' => $full['status'], 'body' => ['error' => self::problemMessage($full['body'])]];
+            }
+            foreach ($full['body']['results'] ?? [] as $result) {
+                if (isset($result['work']['id'])) {
+                    $fullWorks[$result['work']['id']] = $result['work'];
+                }
+            }
+        }
+
+        $records = [];
+        foreach ($summaries as $summary) {
+            $matched = $relation === 'creator'
+                ? self::matchedContributor($fullWorks[$summary['id'] ?? ''] ?? $summary, $agentIds, $norafId)
+                : null;
+            $records[] = self::toRecord($summary, $matched);
         }
         $total = $data['total'] ?? count($records);
         self::debug($relation . ' works total=' . $total . ' pageResults=' . count($records) . ' queryType=' . ($data['queryType'] ?? ''));
@@ -90,6 +114,8 @@ class BmdbSearch
 
         return ['status' => 200, 'body' => [
             'agentFound' => true,
+            // BMDB's total counts matching manifestations, not works, so it is
+            // only an upper bound. The page doesn't show it; use nextPage instead.
             'numberOfRecords' => $total,
             'records' => $records,
             'nextPage' => $reachedEnd ? null : $page + 1,
@@ -97,11 +123,68 @@ class BmdbSearch
     }
 
     /**
-     * @param array<string, mixed> $work
-     * @param list<string> $agentIds Agents to pick out as matched_creator; empty for none.
+     * The agent's contribution to a work, with its roles on the work, its
+     * expressions and their manifestations. A WorkSummary has no expressions,
+     * so for one only the work's own contributors are searched.
+     *
+     * @param array<string, mixed> $work A full Work or a WorkSummary.
+     * @param list<string> $agentIds
+     * @return array{id: ?string, name: string, noraf: ?string, role: ?string}|null
+     */
+    private static function matchedContributor(array $work, array $agentIds, string $norafId): ?array
+    {
+        $contributors = $work['contributors'] ?? [];
+        foreach ($work['expressions'] ?? [] as $expression) {
+            array_push($contributors, ...($expression['contributors'] ?? []));
+            foreach ($expression['manifestations'] ?? [] as $manifestation) {
+                array_push($contributors, ...($manifestation['contributors'] ?? []));
+            }
+        }
+
+        $matched = null;
+        $roles = [];
+        foreach ($contributors as $contributor) {
+            $agent = $contributor['agent'] ?? [];
+            $noraf = $agent['identifiers']['norafId'] ?? null;
+            if (!in_array($agent['id'] ?? null, $agentIds, true) && $noraf !== $norafId) {
+                continue;
+            }
+            $matched ??= [
+                'id' => $agent['id'] ?? null,
+                'name' => self::text($agent['name'] ?? null),
+                'noraf' => $noraf,
+            ];
+            foreach ($contributor['roles'] ?? [] as $role) {
+                if (!empty($role['code'])) {
+                    $roles[ucfirst(str_replace('_', ' ', $role['code']))] = true;
+                }
+            }
+        }
+        if ($matched === null) {
+            return null;
+        }
+        $matched['role'] = $roles === [] ? null : implode(', ', array_keys($roles));
+        return $matched;
+    }
+
+    /**
+     * Text from a plain string or from a language map such as
+     * {"nb": "…", "nn": "…"}, preferring Bokmål.
+     */
+    private static function text(mixed $value): string
+    {
+        if (is_array($value)) {
+            $value = $value['nb'] ?? reset($value);
+        }
+        return is_string($value) ? $value : '';
+    }
+
+    /**
+     * @param array<string, mixed> $work A WorkSummary.
+     * @param array<string, mixed>|null $matched From matchedContributor().
      * @return array<string, mixed>
      */
-    private static function toRecord(array $work, array $agentIds, string $norafId): array
+    private static function toRecord(array $work, ?array $matched): array
     {
         $creators = [];
         foreach ($work['contributors'] ?? [] as $contributor) {
@@ -111,18 +194,8 @@ class BmdbSearch
                 'id' => $agent['id'] ?? null,
                 'name' => $agent['name'] ?? '',
                 'noraf' => $agent['identifiers']['norafId'] ?? null,
-                'role' => is_array($role) ? ($role['label'] ?? null) : null,
+                'role' => (is_array($role) && isset($role['code'])) ? ucfirst($role['code']) : null,
             ];
-        }
-
-        $matched = null;
-        if ($agentIds !== []) {
-            foreach ($creators as $creator) {
-                if (in_array($creator['id'], $agentIds, true) || $creator['noraf'] === $norafId) {
-                    $matched = $creator;
-                    break;
-                }
-            }
         }
 
         $title = $work['representation']['title'] ?? $work['workTitle'] ?? null;
@@ -188,6 +261,7 @@ class BmdbSearch
      */
     private static function getJson(string $path, array $query, string $token): array
     {
+        $query['ui_language'] = 'nb'; // 'en' not yet supported as of 2026-12-07
         $url = self::HOST . '/cordata/v1/global' . $path . '?' . http_build_query($query);
         self::debug('GET ' . $url);
         $res = Requests::get($url, [

@@ -772,7 +772,6 @@ angular.module('app', ['ngRoute', 'infinite-scroll'])
   function bmdbList(relation) {
     var list = {
       publications: [],
-      total: null,
       nextPage: 1,
       agentFound: null,
       busy: false,
@@ -797,7 +796,6 @@ angular.module('app', ['ngRoute', 'infinite-scroll'])
           }
           list.publications = list.publications.concat(response.data.records);
           list.agentFound = response.data.agentFound;
-          list.total = response.data.numberOfRecords;
           list.nextPage = response.data.nextPage;
           list.error = null;
           list.busy = false;
