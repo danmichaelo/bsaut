@@ -1,5 +1,3 @@
-
-
 <h2>
   <i class="fa fa-cog fa-spin" ng-show="authorityBusy"></i> {{record.label }}
 </h2>
@@ -23,7 +21,8 @@
     <i class="fa fa-arrow-circle-right"></i>
     This authority record is no longer in use.
     It has been replaced by:
-    <a ng-href="/show/{{ record.replaced_by.id }}">{{ record.replaced_by.record.name }} ({{ record.replaced_by.id }}) </a>
+    <a ng-href="/show/{{ record.replaced_by.id }}">{{ record.replaced_by.record.name }} ({{ record.replaced_by.id }})
+    </a>
   </div>
   <div ng-if="record.deleted && !record.replaced_by" class="alert alert-danger">
     This authority record has been deleted and should no longer be used. {{ record.replaced_by}}
@@ -198,8 +197,10 @@
           Nationality:
         </th>
         <td>
-          <div ng-if="record.nationality_bs">{{record.nationality_bs}} <span class="text-muted small">(from 386 $2 bs-nasj)</span></div>
-          <div ng-if="record.nationality_bibbi">{{record.nationality_bibbi}} <span class="text-muted small">(from 386 $2 bibbi)</span></div>
+          <div ng-if="record.nationality_bs">{{record.nationality_bs}} <span class="text-muted small">(from 386 $2
+              bs-nasj)</span></div>
+          <div ng-if="record.nationality_bibbi">{{record.nationality_bibbi}} <span class="text-muted small">(from 386 $2
+              bibbi)</span></div>
           <div ng-repeat="country in record.countries">
             <abbr ng-if="country.name" title="{{country.name}}">{{country.alpha2}}</abbr>
             <span ng-if="!country.name">{{country.alpha2}}</span>
@@ -317,6 +318,105 @@
 </div>
 
 
+
+<div class="row header">
+  <h3 class="col-sm-7" style="margin:0; font-size: 120%;">Bibliographic records in BMDB by this entity</h3>
+  <div class="col-sm-5 h3r" style="margin:0">
+    <i class="fa fa-cog fa-spin" ng-show="bmdbCreator.busy"></i>
+    <span ng-if="bmdbCreator.publications.length">
+      {{ bmdbCreator.publications.length }} of {{ bmdbCreator.total }} bibliographic records fetched
+    </span>
+    <span ng-if="!bmdbCreator.publications.length && bmdbCreator.busy">
+      Waiting
+    </span>
+    <span ng-if="!bmdbCreator.publications.length && !bmdbCreator.busy && !bmdbCreator.error">
+      0 records found
+    </span>
+    <span ng-if="bmdbCreator.error && !bmdbCreator.busy">
+      Lookup failed
+    </span>
+  </div>
+</div>
+
+<p ng-if="bmdbCreator.error" class="alert alert-danger" style="margin: 1em 0;">
+  Failed to retrieve BMDB records: {{ bmdbCreator.error }}
+</p>
+
+<p ng-if="!bmdbCreator.busy && !bmdbCreator.error && !bmdbCreator.publications.length" style="margin: 1em 0;">
+  <em>No records found</em>
+</p>
+
+<ul infinite-scroll="bmdbCreator.more()" infinite-scroll-distance="0" infinite-scroll-disabled="bmdbCreator.busy">
+  <li ng-repeat="pub in bmdbCreator.publications">
+    <span ng-if="pub.matched_creator && pub.matched_creator.role">
+      {{ pub.matched_creator.role }}
+    </span>
+    <a ng-href="{{ pub.url }}">
+      <span ng-if="pub.creators.length">{{ pub.creators[0].name }}</span>
+      <span ng-if="pub.year">({{ pub.year }}).</span>
+      <em>{{ pub.title }}</em>
+    </a>
+    <span ng-if="pub.material_type">({{ pub.material_type }})</span>
+  </li>
+</ul>
+
+<div ng-show="bmdbCreator.busy">
+  <i class="fa fa-cog fa-spin"></i> Fetching records, hold on…
+</div>
+
+
+
+<div class="row header">
+  <h3 class="col-sm-7" style="margin:0; font-size: 120%;">Bibliographic records in BMDB about this entity</h3>
+  <div class="col-sm-5 h3r" style="margin:0">
+    <i class="fa fa-cog fa-spin" ng-show="bmdbSubject.busy"></i>
+    <span ng-if="bmdbSubject.publications.length">
+      {{ bmdbSubject.publications.length }} of {{ bmdbSubject.total }} bibliographic records fetched
+    </span>
+    <span ng-if="!bmdbSubject.publications.length && bmdbSubject.busy">
+      Waiting
+    </span>
+    <span ng-if="!bmdbSubject.publications.length && !bmdbSubject.busy && !bmdbSubject.error">
+      0 records found
+    </span>
+    <span ng-if="bmdbSubject.error && !bmdbSubject.busy">
+      Lookup failed
+    </span>
+  </div>
+</div>
+
+<p ng-if="bmdbSubject.error" class="alert alert-danger" style="margin: 1em 0;">
+  Failed to retrieve BMDB records: {{ bmdbSubject.error }}
+</p>
+
+<p ng-if="!bmdbSubject.busy && !bmdbSubject.error && !bmdbSubject.publications.length" style="margin: 1em 0;">
+  <em>No records found</em>
+</p>
+
+<ul>
+  <li ng-repeat="pub in bmdbSubject.publications">
+    <span ng-if="pub.matched_creator && pub.matched_creator.role">
+      {{ pub.matched_creator.role }}
+    </span>
+    <a ng-href="{{ pub.url }}">
+      <span ng-if="pub.creators.length">{{ pub.creators[0].name }}</span>
+      <span ng-if="pub.year">({{ pub.year }}).</span>
+      <em>{{ pub.title }}</em>
+    </a>
+    <span ng-if="pub.material_type">({{ pub.material_type }})</span>
+  </li>
+</ul>
+
+<p ng-if="bmdbSubject.nextPage && !bmdbSubject.busy && bmdbSubject.publications.length">
+  <button type="button" class="btn btn-default btn-sm" ng-click="bmdbSubject.more()">Show more</button>
+</p>
+
+<div ng-show="bmdbSubject.busy">
+  <i class="fa fa-cog fa-spin"></i> Fetching records, hold on…
+</div>
+
+
+
 <div class="row header">
   <h3 class="col-sm-7" style="margin:0; font-size: 120%;">Bibliographic records in Oria</h3>
   <div class="col-sm-5 h3r" style="margin:0">
@@ -343,7 +443,8 @@
       {{ pub.matched_creator.role.label }}
       {{ pub.matched_creator.role.adverb }}
     </span>
-    <a href="http://bibsys-almaprimo.hosted.exlibrisgroup.com/primo_library/libweb/action/dlSearch.do?vid=BIBSYS&amp;institution=BIBSYS&amp;query=any,contains,{{pub.id}}">
+    <a
+      href="http://bibsys-almaprimo.hosted.exlibrisgroup.com/primo_library/libweb/action/dlSearch.do?vid=BIBSYS&amp;institution=BIBSYS&amp;query=any,contains,{{pub.id}}">
       {{pub.creators[0].name}} ({{pub.year}}). <em>{{pub.title}}</em>
     </a>
     <span ng-if="pub.material_type">({{ pub.material_type }})</span>

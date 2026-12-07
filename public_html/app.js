@@ -767,6 +767,45 @@ angular.module('app', ['ngRoute', 'infinite-scroll'])
 
   $scope.publications = [];
 
+  // A paged list of BMDB works linked to this authority. relation is
+  // 'creator' (works by the agent) or 'subject' (works about the agent).
+  function bmdbList(relation) {
+    var list = {
+      publications: [],
+      total: null,
+      nextPage: 1,
+      busy: false,
+      error: null
+    };
+    list.more = function() {
+      if (!list.nextPage || list.busy) {
+        return;
+      }
+      console.log('Getting more BMDB ' + relation + ' records, page ', list.nextPage);
+
+      list.busy = true;
+      $http.get('api.php?bmdb=' + $scope.id + '&relation=' + relation + '&page=' + list.nextPage)
+        .then(function(response) {
+          list.publications = list.publications.concat(response.data.records || []);
+          list.total = response.data.numberOfRecords;
+          list.nextPage = response.data.nextPage;
+          list.error = null;
+          list.busy = false;
+        }, function(response) {
+          list.error = (response.data && response.data.error) || 'Failed to retrieve BMDB records';
+          list.nextPage = null;
+          list.busy = false;
+        });
+    };
+    return list;
+  }
+
+  $scope.bmdbCreator = bmdbList('creator');
+  $scope.bmdbSubject = bmdbList('subject');
+  // The creator list loads by infinite scroll. The subject list sits below it
+  // and would not load until the creator list ran out, so load its first page now.
+  $scope.bmdbSubject.more();
+
   // getBiblio();
 
   var startTime = (new Date()).getTime()/1000;
@@ -777,11 +816,13 @@ angular.module('app', ['ngRoute', 'infinite-scroll'])
     if ($scope.viafBusy) $scope.viafTimer = t;
     if ($scope.wdBusy) $scope.wdTimer = t;
     if ($scope.biblioBusy) $scope.biblioTimer = t;
+    if ($scope.bmdbCreator.busy || $scope.bmdbSubject.busy) $scope.bmdbTimer = t;
     if (tasksLeft) $timeout(upTimer, 50);
   }
 
   $scope.authorityTimer = 0;
   $scope.biblioTimer = 0;
+  $scope.bmdbTimer = 0;
   $scope.viafTimer = 0;
   $scope.wdTimer = 0;
   upTimer();

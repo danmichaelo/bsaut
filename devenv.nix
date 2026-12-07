@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, config, ... }:
 
 let
   # Same idea as .lighttpd.conf: real files are served as-is, other paths
@@ -19,12 +19,25 @@ in
     version = "8.4";
   };
 
-  scripts.serve = {
-    exec = "php -S 127.0.0.1:8080 -t public_html ${router}";
-    description = "Serve the app at http://127.0.0.1:8080";
+  # Turns on the verbose [bmdb] request log in bmdb.php. Toolforge doesn't
+  # set it, so only errors are logged there.
+  env.BMDB_DEBUG = "1";
+
+  # process.proxy.enable = true;
+
+  # secretspec run injects BMDB_CORDATA_API_CLIENT_ID and
+  # BMDB_CORDATA_API_CLIENT_SECRET into the PHP process only.
+  processes.web = {
+    # exec = "secretspec run -- php -S 127.0.0.1:$PORT -t public_html ${router}";
+    exec = "secretspec run -- php -S 127.0.0.1:7001 -t public_html ${router}";
+    # description = "Serve the app at http://127.0.0.1:8080";
+    # ports.http.allocate = 8080;
+    # env.PORT = builtins.toString config.processes.web.ports.http.value;
   };
 
-  processes.web.exec = "serve";
+  # processes.web.proxy.hostname = "app.localhost";
+
+  # processes.web.exec = "serve";
 
   enterShell = ''
     echo "PHP $(php -r 'echo PHP_VERSION;')"
